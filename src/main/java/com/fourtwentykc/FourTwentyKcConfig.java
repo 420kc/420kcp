@@ -54,7 +54,7 @@ public interface FourTwentyKcConfig extends Config
 	)
 	default boolean weedLeaf()
 	{
-		return false;
+		return true;
 	}
 
 	@ConfigItem(

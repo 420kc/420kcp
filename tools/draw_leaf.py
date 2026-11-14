@@ -41,7 +41,7 @@ def leaf_cells(size, base, leaflets, stem, sample=4):
                         if 0 <= t <= length:
                             f = t / length
                             # Lanceolate: widest a third of the way out, a sharp tip, a narrow neck at the base.
-                            half = width * (math.sin(math.pi * f ** 0.8) ** 1.3)
+                            half = width * math.sin(math.pi * f ** 1.2)
                             if abs(side) <= half:
                                 shade = 'dark' if side > 0 else 'light'
                                 break
@@ -102,17 +102,19 @@ def neighbours(p):
 
 
 # (angle from straight up in degrees, length, half width), all from the base where the leaflets meet.
-BIG = [(0, 16.5, 1.75), (-30, 15.0, 1.6), (30, 15.0, 1.6), (-62, 12.0, 1.45), (62, 12.0, 1.45), (-100, 7.5, 1.15),
-       (100, 7.5, 1.15)]
-SMALL_LEAF = [(0, 9.0, 1.2), (-40, 7.8, 1.1), (40, 7.8, 1.1), (-85, 5.6, 0.95), (85, 5.6, 0.95)]
+# The proportions of a classic weed leaf (Dylan's reference 11/14): as wide as it is tall, the first pair at about 41
+# degrees, the second nearly flat at about 81, a short pair pointing down, and full leaflets.
+BIG = [(0, 17.0, 2.5), (-41, 13.9, 2.35), (41, 13.9, 2.35), (-81, 10.9, 1.95), (81, 10.9, 1.95), (-128, 6.6, 1.25),
+       (128, 6.6, 1.25)]
+SMALL_LEAF = [(0, 8.2, 1.15), (-41, 6.7, 1.1), (41, 6.7, 1.1), (-81, 5.3, 0.95), (81, 5.3, 0.95)]
 
 
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    big = leaf_cells(25, (12.5, 17.6), BIG, (12.5, 17.6, 23.6))
+    big = leaf_cells(25, (12.5, 18.2), BIG, (12.5, 18.2, 23.6))
     big_ring = outlined(big, 25)
-    small = leaf_cells(13, (6.5, 9.2), SMALL_LEAF, (6.5, 9.2, 12.4))
+    small = leaf_cells(13, (6.5, 9.4), SMALL_LEAF, (6.5, 9.4, 12.4))
     small_ring = outlined(small, 13)
     icons = {
         'herblore.png': paint(25, big, big_ring, STATS),
