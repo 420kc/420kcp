@@ -15,6 +15,8 @@ import net.runelite.client.chat.ChatMessageManager;
 import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
@@ -23,7 +25,8 @@ import net.runelite.client.ui.overlay.OverlayManager;
 @PluginDescriptor(
 	name = "420 kc",
 	description = "Celebrate when boss, activity, or clue counts reach 420",
-	tags = {"420", "kc", "boss", "kill count", "activity", "clue", "clue scroll", "popup", "smoke", "confetti"}
+	tags = {"420", "kc", "boss", "kill count", "activity", "clue", "clue scroll", "popup", "smoke", "confetti", "herblore",
+		"weed", "leaf"}
 )
 public class FourTwentyKcPlugin extends Plugin
 {
@@ -101,6 +104,13 @@ public class FourTwentyKcPlugin extends Plugin
 	@Inject
 	private OverlayManager overlayManager;
 
+	@Inject
+	private SpriteManager spriteManager;
+
+	// Whether the leaf is on the game's sprites now. Only a change adds or removes them, so a leaf never shown can't
+	// remove a Herblore icon something else put there (a resource pack's).
+	private boolean leafShown;
+
 	// Each start of the plugin draws with its own overlay and popup, so an earlier stop's cleanup can never end a
 	// celebration that began after it.
 	private BlazeOverlay overlay;
@@ -118,11 +128,13 @@ public class FourTwentyKcPlugin extends Plugin
 		overlay = new BlazeOverlay(client);
 		popup = new BlazePopup(client);
 		overlayManager.add(overlay);
+		showLeaf(config.weedLeaf());
 	}
 
 	@Override
 	protected void shutDown()
 	{
+		showLeaf(false);
 		overlayManager.remove(overlay);
 		// The overlay draws and the popup lives on the client thread: they end there too.
 		BlazeOverlay stopping = overlay;
@@ -138,6 +150,42 @@ public class FourTwentyKcPlugin extends Plugin
 	public void onGameTick(GameTick tick)
 	{
 		popup.tick();
+	}
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if ("fourtwentykc".equals(event.getGroup()) && "weedLeaf".equals(event.getKey()))
+		{
+			showLeaf(config.weedLeaf());
+		}
+	}
+
+	/** The weed leaf on the game's Herblore icons, or the game's own back. */
+	private void showLeaf(boolean show)
+	{
+		if (show == leafShown)
+		{
+			return;
+		}
+		leafShown = show;
+		if (show)
+		{
+			spriteManager.addSpriteOverrides(HerbloreLeaf.values());
+		}
+		else
+		{
+			spriteManager.removeSpriteOverrides(HerbloreLeaf.values());
+		}
+		// The interfaces keep the sprites they've drawn: emptying that cache, after the change (both run on the client
+		// thread, in turn), redraws the Stats tab with the icon now in place.
+		clientThread.invokeLater(() ->
+		{
+			if (client.getWidgetSpriteCache() != null)
+			{
+				client.getWidgetSpriteCache().reset();
+			}
+		});
 	}
 
 	/** {@code ::420} shows the celebration as it is set, without waiting for a real 420. */

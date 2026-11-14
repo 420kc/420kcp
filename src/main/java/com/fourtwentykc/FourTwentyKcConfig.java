@@ -13,14 +13,14 @@ public interface FourTwentyKcConfig extends Config
 	@ConfigSection(
 		name = "Smoke",
 		description = "Smoke rolls over the game screen",
-		position = 2
+		position = 3
 	)
 	String smokeSection = "smoke";
 
 	@ConfigSection(
 		name = "Confetti",
 		description = "Green confetti falls over the game screen",
-		position = 3
+		position = 4
 	)
 	String confettiSection = "confetti";
 
@@ -44,6 +44,17 @@ public interface FourTwentyKcConfig extends Config
 	default boolean popup()
 	{
 		return true;
+	}
+
+	@ConfigItem(
+		keyName = "weedLeaf",
+		name = "Weed leaf Herblore icon",
+		description = "Show a weed leaf in place of the game's Herblore icon",
+		position = 2
+	)
+	default boolean weedLeaf()
+	{
+		return false;
 	}
 
 	@ConfigItem(
